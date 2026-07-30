@@ -1,0 +1,148 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(VolunteerApp());
+
+class VolunteerApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Volunteer Events Search',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: VolunteerHomePage(),
+    );
+  }
+}
+
+class VolunteerHomePage extends StatefulWidget {
+  @override
+  _VolunteerHomePageState createState() => _VolunteerHomePageState();
+}
+
+class _VolunteerHomePageState extends State<VolunteerHomePage> {
+  final List<Map<String, String>> _activities = [
+    {
+      'title': 'Tree Planting',
+      'location': 'Central Park, New York',
+      'description': 'Assist in planting trees and greening the park.',
+    },
+    {
+      'title': 'Animal Shelter Assistance',
+      'location': 'Sunnyvale Animal Shelter, California',
+      'description': 'Caring for animals and cleaning the shelter.',
+    },
+    {
+      'title': 'Charity Run',
+      'location': 'Boston Common, Massachusetts',
+      'description': 'Organizing a run to raise funds for local charities.',
+    },
+    {
+      'title': 'Food Drive',
+      'location': 'Chicago Downtown, Illinois',
+      'description': 'Collecting and distributing food to those in need.',
+    },
+    {
+      'title': 'Beach Cleanup',
+      'location': 'Santa Monica Beach, California',
+      'description': 'Cleaning up trash and preserving the environment.',
+    },
+  ];
+
+  String _searchQuery = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final filteredActivities = _activities.where((activity) {
+      final title = activity['title']!.toLowerCase();
+      final location = activity['location']!.toLowerCase();
+      final query = _searchQuery.toLowerCase();
+      return title.contains(query) || location.contains(query);
+    }).toList();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Volunteer Events Search'),
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.all(8.0),
+            child: TextField(
+              decoration: InputDecoration(
+                labelText: 'Search by title or location',
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.search),
+              ),
+              onChanged: (value) {
+                setState(() {
+                  _searchQuery = value;
+                });
+              },
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: filteredActivities.length,
+              itemBuilder: (context, index) {
+                final activity = filteredActivities[index];
+                return Card(
+                  margin: EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                  child: ListTile(
+                    title: Text(activity['title']!),
+                    subtitle: Text(activity['location']!),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ActivityDetailsPage(activity: activity),
+                        ),
+                      );
+                    },
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class ActivityDetailsPage extends StatelessWidget {
+  final Map<String, String> activity;
+
+  ActivityDetailsPage({required this.activity});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(activity['title']!),
+      ),
+      body: Padding(
+        padding: EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              activity['title']!,
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            ),
+            SizedBox(height: 8),
+            Text(
+              'Location: ${activity['location']}',
+              style: TextStyle(fontSize: 16),
+            ),
+            SizedBox(height: 16),
+            Text(
+              activity['description']!,
+              style: TextStyle(fontSize: 16),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
